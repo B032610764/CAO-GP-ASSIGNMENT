@@ -1,40 +1,40 @@
-.data                                                         		#data segment starts at base address (0x1001000)
-	dailyRainfall:    .space 112                                    #reserves 112 bytes in memory for the 28 elements (7 row x 4 col x 4 bytes) - 1 element occupy 1 byte
-  	rows:        .word 7                                         	#stores int 7 (tot days) in 4 bytes (Days, Mon - Sun_)
-  	cols:     .word 4                                         	#stores int 4 (tot weeks) in 4 bytes (Weeks (1-4)
+.data                                                         		
+dailyRainfall:    .space 112                                   
+rows:        .word 7                                         	
+cols:     .word 4                                         	
 
-	#string day's name n pointer array
-  	day1:        .asciiz "Monday"                                	#asciiz tells assembler to store text in memory followed by null character (0 bytes) at the end
-  	day2:        .asciiz "Tuesday"
-  	day3:        .asciiz "Wednesday"
-  	day4:        .asciiz "Thursday"
-  	day5:        .asciiz "Friday"
-  	day6:        .asciiz "Saturday"
-  	day7:        .asciiz "Sunday"
-  	dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's text
+#string day's name n pointer array
+  day1:        .asciiz "Monday"                                	
+  day2:        .asciiz "Tuesday"
+  day3:        .asciiz "Wednesday"
+  day4:        .asciiz "Thursday"
+  day5:        .asciiz "Friday"
+  day6:        .asciiz "Saturday"
+  day7:        .asciiz "Sunday"
+  dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's text
   	
-  	#menu & prompt-Dan
-  	daysInfo:	.asciiz "\nDays: 1-Monday, 2-Tuesday, 3-Wednesday, 4-Thursday, 5-Friday, 6-Saturday, 7-Sunday\n"
-  	menuTitle:	.asciiz "\n===Rainfall Total Menu===\n"
-  	choice1:	.asciiz "1. Input/Update Rainfall Value\n"
-  	choice2:	.asciiz "2. Search a Value\n"
-  	choice3:	.asciiz "3. Highest Total Rainfall for Each Week\n"
-  	choice4:	.asciiz "4. Exit Program\n"
-  	promptChoice:	.asciiz "\nEnter choice: "
-  	invalidChoice:	.asciiz "Invalid choice. Please enter 1 to 4.\n";
+#menu & prompt-Dan
+menu: .asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n\
+ .asciiz "1. Input/Update All Values\n\"
+ .asciiz "2. Search a Value\n\"
+ .asciiz "3. Display Highest Value\n\"
+ .asciiz "4. Display Second Highest Value\n\"
+ .asciiz "5. Display Values in Ascending Order\n\"
+ .asciiz "6. Exit\n\"
+ .asciiz "Enter choice: "
   	
   	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
-  	weekHeader:	.asciiz "\nWeek "			#"Week " << i + 1;
+  	weekHeader:		.asciiz "\nWeek "			#"Week " << i + 1;
   	promptRain1:	.asciiz "Enter rainfall (mm) for "	#"Enter rainfall (mm) for " << dayName[j] << ": ";
   	promptRain2:	.asciiz ": "
   	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
   	
   	#searchValue message-Fasha
   	promptSearch:	.asciiz "Enter value to be searched: "
-  	foundMsg1:	.asciiz "Found, "		#"Found, (targetValue) is on (day) (Week (number))."
-  	foundMsg2:	.asciiz " is on "
-  	foundMsg3:	.asciiz " (Week "
-  	foundMsg4:	.asciiz ").\n"
+  	foundMsg1:		.asciiz "Found, "		#"Found, (targetValue) is on (day) (Week (number))."
+  	foundMsg2:		.asciiz " is on "
+  	foundMsg3:		.asciiz " (Week "
+  	foundMsg4:		.asciiz ").\n"
   	notFoundMsg:	.asciiz "The searched value is not found.\n"
   	
   	#displayHighestTotalRainfall message-Dan

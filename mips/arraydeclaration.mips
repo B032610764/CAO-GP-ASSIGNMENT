@@ -1,0 +1,14 @@
+.data                                                          //data segment starts at base address (0x1001000)
+  rainfall:    .space 112                                      //reserves 112 bytes in memory for the 28 elements (7 row x 4 col x 4 bytes) - 1 element occupy 1 byte
+  rows:        .word 7                                         //stores int 7 (tot days) in 4 bytes
+  columns:     .word 4                                         //stores int 4 (tot weeks) in 4 bytes
+
+  day1:        .asciiz "Monday"                                //asciiz tells assembler to store text in memory followed by null character (0 bytes) at the end
+  day2:        .asciiz "Tuesday"
+  day3:        .asciiz "Wednesday"
+  day4:        .asciiz "Thursday"
+  day5:        .asciiz "Friday"
+  day6:        .asciiz "Saturday"
+  day7:        .asciiz "Sunday"
+  day:         .word day1, day2, day3, day4, day5, day5, day7  //list of memory address for each day's text
+  

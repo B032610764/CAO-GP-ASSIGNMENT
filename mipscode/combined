@@ -1,0 +1,97 @@
+.data                                                         		#data segment starts at base address (0x1001000)
+	dailyRainfall:    .space 112                                    #reserves 112 bytes in memory for the 28 elements (7 row x 4 col x 4 bytes) - 1 element occupy 1 byte
+  	rows:        .word 7                                         	#stores int 7 (tot days) in 4 bytes (Days, Mon - Sun_)
+  	cols:     .word 4                                         	#stores int 4 (tot weeks) in 4 bytes (Weeks (1-4)
+
+	#string day's name n pointer array
+  	day1:        .asciiz "Monday"                                	#asciiz tells assembler to store text in memory followed by null character (0 bytes) at the end
+  	day2:        .asciiz "Tuesday"
+  	day3:        .asciiz "Wednesday"
+  	day4:        .asciiz "Thursday"
+  	day5:        .asciiz "Friday"
+  	day6:        .asciiz "Saturday"
+  	day7:        .asciiz "Sunday"
+  	dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's text
+  	
+  	#menu & prompt-Dan
+  	daysInfo:	.asciiz "\nDays: 1-Monday, 2-Tuesday, 3-Wednesday, 4-Thursday, 5-Friday, 6-Saturday, 7-Sunday\n"
+  	menuTitle:	.asciiz "\n===Rainfall Total Menu===\n"
+  	choice1:	.asciiz "1. Input/Update Rainfall Value\n"
+  	choice2:	.asciiz "2. Search a Value\n"
+  	choice3:	.asciiz "3. Highest Total Rainfall for Each Week\n"
+  	choice4:	.asciiz "4. Exit Program\n"
+  	promptChoice:	.asciiz "\nEnter choice: "
+  	invalidChoice:	.asciiz "Invalid choice. Please enter 1 to 4.\n";
+  	
+  	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
+  	weekHeader:	.asciiz "\nWeek "			#"Week " << i + 1;
+  	promptRain1:	.asciiz "Enter rainfall (mm) for "	#"Enter rainfall (mm) for " << dayName[j] << ": ";
+  	promptRain2:	.asciiz ": "
+  	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
+  	
+  	#searchValue message-Fasha
+  	promptSearch:	.asciiz "Enter value to be searched: "
+  	foundMsg1:	.asciiz "Found, "		#"Found, (targetValue) is on (day) (Week (number))."
+  	foundMsg2:	.asciiz " is on "
+  	foundMsg3:	.asciiz " (Week "
+  	foundMsg4:	.asciiz ").\n"
+  	notFoundMsg:	.asciiz "The searched value is not found.\n"
+  	
+  	#displayHighestTotalRainfall message-Dan
+  	highTitle:	.asciiz "\n=== Highest Total Rainfall Each Wekk ===\n"
+  	highMsg1:	.asciiz "Week "
+  	highMsg2:	.asciiz ": "
+  	highMsg3:	.asciiz " (Day "
+  	highMsg4:	.asciiz ") - "
+  	highMsg5:	.asciiz " mm\n"
+  
+  .text
+  .globl main
+  
+  main:
+  	# $s0 = rows, $s1 = cols
+  	
+  	lw $s0, rows
+  	lw $s1, cols
+  	
+  	li $v0, 4		#load syscall code 4 (print string) so tht next syscall will print a null-terminated string to the console
+  	la $a0, daysInfo	#legend for days by integer number (1-Mond etc)
+  	syscall			#print string
+  	
+  	
+  	
+  	
+  	
+  	#search value - fasha
+  	
+  searchValue:
+  	#this part is necessary when run jal, Mips overwrites $ra with new return address. saving $ra prior ensures
+  	#the curretn function remembers where it needs to return to when it finishes
+  		
+  	addi $sp, $sp, -4	
+  	sw $ra, 0($sp)	
+  	
+  	#display prompt search
+  	li $v0, 4
+  	la $a0, promptSearch
+  	syscall
+  	
+  	li $v0, 5	#code 5: read integer
+  	syscall		#pause to read integer from user	cin << targetVal
+  	add $t0, $zero, $v0	#move integer from $v0 int o $t2	- $t2 = targetVal
+  	
+  	#initialization
+  	li $t1, 0	#found = false
+  	li $t2, 0	#i = 0
+  	
+  	week_loop:
+  		slt $t4, $t2, $s0	#if $t4 < i true, $s0 = 1
+  		beq $t4, $zero, check_value	#if $t4 = 0, branch check_value
+  		li $t5, 0			#j = 0
+  		
+  	day_loop:
+  		slt $t4, $t5, $s1		# j <  true, $s1 = 1
+  		beq $t4, $zero, next_week
+  		
+  	
+  			

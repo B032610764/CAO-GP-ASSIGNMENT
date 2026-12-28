@@ -23,7 +23,11 @@
   	promptChoice:	.asciiz "\nEnter choice: "
   	invalidChoice:	.asciiz "Invalid choice. Please enter 1 to 4.\n";
   	
-  	#updateValue message-Dan
+  	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
+  	weekHeader:	.asciiz "\nWeek "			#"Week " << i + 1;
+  	promptRain1:	.asciiz "Enter rainfall (mm) for "	#"Enter rainfall (mm) for " << dayName[j] << ": ";
+  	promptRain2:	.asciiz ": "
+  	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
   	
   	#searchValue message-Fasha
   	promptSearch:	.asciiz
@@ -34,5 +38,10 @@
   	notFoundMsg:	.asciiz "The searched value is not found.\n"
   	
   	#displayHighestTotalRainfall message-Dan
-  
+  	highTitle:	.asciiz "\n=== Highest Total Rainfall Each Wekk ===\n"
+  	highMsg1:	.asciiz "Week "
+  	highMsg2:	.asciiz ": "
+  	highMsg3:	.asciiz " (Day "
+  	highMsg4:	.asciiz ") - "
+  	highMsg5:	.asciiz " mm\n"
   

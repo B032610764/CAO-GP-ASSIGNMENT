@@ -1,0 +1,145 @@
+.data
+menu: .asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n\
+ .asciiz "1. Input/Update All Values\n\"
+ .asciiz "2. Search a Value\n\"
+ .asciiz "3. Display Highest Value\n\"
+ .asciiz "4. Display Second Highest Value\n\"
+ .asciiz "5. Display Values in Ascending Order\n\"
+ .asciiz "6. Exit\n\"
+ .asciiz "Enter choice: "
+
+prompt: .asciiz "Enter rainfall value (0-500): "
+invalid: .asciiz "Invalid input. Enter again.\n"
+
+searchMsg: .asciiz "\nEnter value to search: "
+foundMsg: .asciiz "\nValue Found\n"
+notFoundMsg: .asciiz "\nThe searched value is not found\n"
+
+highestMsg: .asciiz "\nHighest Rainfall: "
+secondMsg: .asciiz "\nSecond Highest Rainfall: "
+
+sortMsg: .asciiz "\nValues In Ascending Order:\n"
+
+space: .asciiz " "
+newline: .asciiz "\n"
+
+A: .space 112          # 28 integers (7x4)
+
+.text
+.globl main
+
+main:
+
+Menu:
+
+    li $v0,4
+    la $a0,menu
+    syscall
+
+    li $v0,5
+    syscall
+    move $t0,$v0
+
+    beq $t0,1,InputData
+    beq $t0,2,SearchValue
+    beq $t0,3,HighestValue
+    beq $t0,4,SecondHighest
+    beq $t0,5,SortAscending
+    beq $t0,6,ExitProgram
+
+    j Menu
+
+#################################################
+# OPTION 1 : INPUT
+#################################################
+
+InputData:
+
+    li $t1,0
+
+InputLoop:
+
+    li $v0,4
+    la $a0,prompt
+    syscall
+
+    li $v0,5
+    syscall
+
+    move $t2,$v0
+
+    bltz $t2,InvalidInput
+
+    li $t3,500
+    bgt $t2,$t3,InvalidInput
+
+    sll $t4,$t1,2
+    la $t5,A
+    add $t5,$t5,$t4
+
+    sw $t2,0($t5)
+
+    addi $t1,$t1,1
+
+    li $t6,28
+    blt $t1,$t6,InputLoop
+
+    j Menu
+
+InvalidInput:
+
+    li $v0,4
+    la $a0,invalid
+    syscall
+
+    j InputLoop
+
+
+#################################################
+# OPTION 3 : HIGHEST VALUE
+#################################################
+
+HighestValue:
+
+    la $t0,A
+    lw $t1,0($t0)
+
+    li $t2,1
+
+HighestLoop:
+
+    sll $t3,$t2,2
+    la $t4,A
+    add $t4,$t4,$t3
+
+    lw $t5,0($t4)
+
+    ble $t5,$t1,SkipHigh
+
+    move $t1,$t5
+
+SkipHigh:
+
+    addi $t2,$t2,1
+
+    li $t6,28
+    blt $t2,$t6,HighestLoop
+
+    li $v0,4
+    la $a0,highestMsg
+    syscall
+
+    move $a0,$t1
+    li $v0,1
+    syscall
+
+    j Menu
+
+#################################################
+# LAST OPTION  : EXIT
+#################################################
+
+ExitProgram:
+
+    li $v0,10
+    syscall

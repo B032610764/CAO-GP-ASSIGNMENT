@@ -37,7 +37,7 @@ menu:
   	notFoundMsg:	.asciiz "The searched value is not found.\n"
   	
   	#displayHighestTotalRainfall message-Dan
-  	highTitle:	.asciiz "\n=== Highest Total Rainfall Each Wekk ===\n"
+  	highTitle:	.asciiz "\n=== Highest Total Rainfall Each Week ===\n"
   	highMsg1:	.asciiz "Week "
   	highMsg2:	.asciiz ": "
   	highMsg3:	.asciiz " (Day "

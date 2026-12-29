@@ -8,15 +8,15 @@ A:    .space 112
   day5:        .asciiz "Friday"
   day6:        .asciiz "Saturday"
   day7:        .asciiz "Sunday"
-  dayName:     .word day1, day2, day3, day4, day5, day6, day7  	#list of memory address for each day's string
+  dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's string
   	
 #menu & prompt-Dan
 menu: 
 	.asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n1. Input/Update All Values\n2. Search a Value\n3. Display Highest Value\n4. Exit\n\nEnter choice: "
   	
-  	
   	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
-  	weekHeader:		.asciiz "\nWeek "		                	#"Week (week number)"
+  	rangeMsg:	.asciiz " (0-500 mm)"
+  	weekHeader:	.asciiz "\nWeek "		                	#"Week (week number)"
   	promptRain1:	.asciiz "Enter rainfall (mm) for "	  #"Enter rainfall (mm) for (dayname) "
   	promptRain2:	.asciiz ": "
   	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
@@ -132,6 +132,11 @@ INPUT_DAY:
     li $v0, 4
     syscall
 
+    # DIsplay range
+    li $v0, 4
+    la $a0, rangeMsg
+    syscall
+
     li $v0, 4
     la $a0, promptRain2
     syscall
@@ -141,7 +146,7 @@ INPUT_DAY:
     syscall
     move $t6, $v0
 
-    bltz $t6, INVALID_INPUT
+    blt $t6, 0, INVALID_INPUT		
     bgt $t6, 500, INVALID_INPUT
 
     # Store A[index]

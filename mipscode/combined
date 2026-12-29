@@ -11,14 +11,15 @@ A:    .space 112
   dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's string
   	
 #menu & prompt-Dan
-menu: .asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n\
- .asciiz "1. Input/Update All Values\n\"
- .asciiz "2. Search a Value\n\"
- .asciiz "3. Display Highest Value\n\"
- .asciiz "4. Display Second Highest Value\n\"
- .asciiz "5. Display Values in Ascending Order\n\"
- .asciiz "6. Exit\n\"
- .asciiz "Enter choice: "
+menu: 
+	.asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n"
+ 	.asciiz "1. Input/Update All Values\n"
+ 	.asciiz "2. Search a Value\n"
+ 	.asciiz "3. Display Highest Value\n"
+ 	.asciiz "4. Display Second Highest Value\n"
+ 	.asciiz "5. Display Values in Ascending Order\n"
+	.asciiz "6. Exit\n\"
+	.asciiz "Enter choice: "
   	
   	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
   	weekHeader:		.asciiz "\nWeek "		                	#"Week (week number)"
@@ -69,13 +70,14 @@ Menu:
     syscall
     move $t0,$v0
 
-    beq $t0,1,InputData
-    beq $t0,2,SearchValue
-    beq $t0,3,HighestValue
-    beq $t0,4,SecondHighest
-    beq $t0,5,SortAscending
-    beq $t0,6,ExitProgram
+    beq $t0,1,CALLInputData
+    beq $t0,2,CALLsearchValue
+    beq $t0,3,CALLHighestValue
+    beq $t0,4,CALLExitProgram
 
+CALLInputData:
+	jal InputData
+	j Menu
     j Menu
 #################################################
 # OPTION 1 : INPUT

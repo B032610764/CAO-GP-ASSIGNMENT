@@ -20,14 +20,6 @@ menu:
   	promptRain1:	.asciiz "Enter rainfall (mm) for "	  #"Enter rainfall (mm) for (dayname) "
   	promptRain2:	.asciiz ": "
   	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
-
-    ###temp###
-    prompt: .asciiz "Enter rainfall value (0-500): "
-    invalid: .asciiz "Invalid input. Enter again.\n"
-
-    highestMsg: .asciiz "\nHighest Rainfall: "
-    secondMsg: .asciiz "\nSecond Highest Rainfall: "
-    ###temp###
     
   	#searchValue message-Fasha
   	promptSearch:	.asciiz "Enter value to be searched: "

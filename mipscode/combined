@@ -25,7 +25,15 @@ menu: .asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n\
   	promptRain1:	.asciiz "Enter rainfall (mm) for "	  #"Enter rainfall (mm) for (dayname) "
   	promptRain2:	.asciiz ": "
   	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
-  	
+
+    ###temp###
+    prompt: .asciiz "Enter rainfall value (0-500): "
+    invalid: .asciiz "Invalid input. Enter again.\n"
+
+    highestMsg: .asciiz "\nHighest Rainfall: "
+    secondMsg: .asciiz "\nSecond Highest Rainfall: "
+    ###temp###
+    
   	#searchValue message-Fasha
   	promptSearch:	.asciiz "Enter value to be searched: "
   	foundMsg1:	.asciiz "Found, it is on "		#"Found, it is on (day) (Week (number))."
@@ -186,7 +194,7 @@ InvalidInput:
   	syscall			#print week integer
   	
   	li $v0, 4
-  	la $a0, foundMsg2	#").\n"
+  	la $a0, foundMsg3	#").\n"
   	syscall
   	
   	li $t1, 1		#condition found = 1 (true)

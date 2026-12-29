@@ -137,7 +137,7 @@ InvalidInput:
 # OPTION 2 : SEARCH VALUE
 #################################################
 
-  searchValue:
+  SearchValue:
   	#to save $ra at start, FUNCTION PROLOGUE
   	addi $sp, $sp, -4	#move sp down 4 bytes to reserve space
   	sw $ra, 0($sp)		#store the 4byte ra into the reserved space

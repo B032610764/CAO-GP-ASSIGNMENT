@@ -198,7 +198,7 @@ EXIT_INPUT:
   	slt $t4, $t3, $t8	#j < 7
   	beq $t4, $zero, INCREMENT
   	
-  	mult $t2, $t8	#i * 7
+  	mult $t2, $t8	#i(col) * 7 (rows)
   	mflo $t5
   	add $t5, $t5, $t3	#$t5 + j
   	sll $t5, $t5, 2		#($t5 + j) * 4
@@ -370,7 +370,7 @@ LOOP:
 	li $t2, 0		#$t2 = digit counter (if 0, no input)
 	
 CHECK:
-	lb $t3, 0($t0)		#$t2 holds current value
+	lb $t3, 0($t0)		#$t3 holds current value
 	beq $t3, 0, end_check	#'\0' - null char
 	beq $t3, 10, end_check	#'\n' - endl char
 	
@@ -392,14 +392,7 @@ end_check:
 	
 	move $v0, $t1	#return $v0 (universal)
 	
-	#jump to prev caller
-	lw $ra, 0($sp)
-	lw $t0, 4($sp)
-	lw $t1, 8($sp)
-	lw $t2, 12($sp)
-	lw $t3, 16($sp)
-	addi $sp, $sp, 20	#add back the borrowed space
-	jr $ra
+	j ExitValidation
 	
 invalid:
 	li $v0, 4
@@ -409,9 +402,13 @@ invalid:
 	j LOOP
     
 ExitValidation:
-    lw $ra, 0($sp)
-    addi $sp, $sp, 4
-    jr $ra
+    	lw $ra, 0($sp)
+	lw $t0, 4($sp)
+	lw $t1, 8($sp)
+	lw $t2, 12($sp)
+	lw $t3, 16($sp)
+	addi $sp, $sp, 20	#add back the borrowed space
+	jr $ra
     
 #################################################
 # LAST OPTION  : EXIT

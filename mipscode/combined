@@ -73,7 +73,7 @@ Menu:
     beq $t0,1,CALLInputData
     beq $t0,2,CALLSearchValue
     beq $t0,3,CALLHighestValue
-    beq $t0,4,CALLExitProgram
+    beq $t0,4,ExitProgram
 
 CALLInputData:
 	jal InputData
@@ -86,9 +86,6 @@ CALLSearchValue:
 CALLHighestValue:
 	jal HighestValue
 	j Menu
-	
-CALLExitProgram:
-	jal ExitProgram
  
 #################################################
 # OPTION 1 : INPUT

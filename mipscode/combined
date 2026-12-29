@@ -71,13 +71,25 @@ Menu:
     move $t0,$v0
 
     beq $t0,1,CALLInputData
-    beq $t0,2,CALLsearchValue
+    beq $t0,2,CALLSearchValue
     beq $t0,3,CALLHighestValue
     beq $t0,4,CALLExitProgram
 
 CALLInputData:
 	jal InputData
 	j Menu
+	
+CALLSearchValue:
+	jal SearchValue
+	j Menu
+	
+CALLHighestValue:
+	jal HighestValue
+	j Menu
+	
+CALLExitProgram:
+	jal ExitProgram
+ 
 #################################################
 # OPTION 1 : INPUT
 #################################################

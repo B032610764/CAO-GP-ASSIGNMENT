@@ -44,6 +44,7 @@ menu:
     #inputintegervalidation
     buffer: .space 20
     err_msg: .asciiz "Invalid input! Enter digits only.\n"
+    empty_msd:.asciiz "No input entered! Enter something: "
 
   .text
   .globl main
@@ -388,12 +389,15 @@ CHECK:
 	j CHECK
 	
 end_check:
-	beq $t2, $zero, invalid
+	beq $t2, $zero, no_inputMsg
 	
 	move $v0, $t1	#return $v0 (universal)
 	
 	j ExitValidation
-	
+no_inputMsg:
+	li $v0, 4
+	la $a0, empty_msg
+	syscall
 invalid:
 	li $v0, 4
 	la $a0, err_msg

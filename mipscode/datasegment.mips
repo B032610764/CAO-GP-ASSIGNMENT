@@ -1,7 +1,7 @@
 .data                                                         		#data segment starts at base address (0x1001000)
 	dailyRainfall:    .space 112                                    #reserves 112 bytes in memory for the 28 elements (7 row x 4 col x 4 bytes) - 1 element occupy 1 byte
   	rows:        .word 7                                         	#stores int 7 (tot days) in 4 bytes (Days, Mon - Sun_)
-  	columns:     .word 4                                         	#stores int 4 (tot weeks) in 4 bytes (Weeks (1-4)
+  	cols:     .word 4                                         	#stores int 4 (tot weeks) in 4 bytes (Weeks (1-4)
 
 	#string day's name n pointer array
   	day1:        .asciiz "Monday"                                	#asciiz tells assembler to store text in memory followed by null character (0 bytes) at the end
@@ -30,11 +30,10 @@
   	invalidData:	.asciiz "Invalid data. Enter a value between 0 and 500.\n"
   	
   	#searchValue message-Fasha
-  	promptSearch:	.asciiz
-  	foundMsg1:	.asciiz "Found, "		#"Found, (targetValue) is on (day) (Week (number))."
-  	foundMsg2:	.asciiz " is on "
-  	foundMsg3:	.asciiz " (Week "
-  	foundMsg4:	.asciiz ").\n"
+  	promptSearch:	.asciiz "Enter value to be searched: "
+  	foundMsg1:	.asciiz "Found, it is on "		#"Found, it is on (day) (Week (number))."
+  	foundMsg2:	.asciiz " (Week "
+  	foundMsg3:	.asciiz ")\n"
   	notFoundMsg:	.asciiz "The searched value is not found.\n"
   	
   	#displayHighestTotalRainfall message-Dan
@@ -45,3 +44,109 @@
   	highMsg4:	.asciiz ") - "
   	highMsg5:	.asciiz " mm\n"
   
+  .text
+  .globl main
+  
+  main:
+  	# $s0 = rows, $s1 = cols
+  	
+  	lw $s0, rows
+  	lw $s1, cols
+  	
+  	li $v0, 4		#load syscall code 4 (print string) so tht next syscall will print a null-terminated string to the console
+  	la $a0, daysInfo	#legend for days by integer number (1-Mond etc)
+  	syscall			#print string
+  	
+  	
+  	
+  	
+  	
+  	#search value - fasha
+  	
+  searchValue:
+  	#to save $ra at start, FUNCTION PROLOGUE
+  	addi $sp, $sp, -4	#move sp down 4 bytes to reserve space
+  	sw $ra, 0($sp)		#store the 4byte ra into the reserved space
+  	
+  	li $t1, 0	#found = false(0)
+  DO:
+  	bne $t1, $zero, EXIT_SEARCH
+  	
+  	la $a0, promptSearch
+  	li $v0, 4		#print string
+  	syscall
+  	
+  	li $v0, 5		#user input integer
+  	syscall
+  	move $t0, $v0		#$t0 = targetVal (user input)
+  	
+  	add $t2, $0, $0		#i = 0
+  WEEK:
+  	slti $t4, $t2, 4	#i < 4
+  	beq $t4, $zero, NOT_FOUND
+  	
+  	add $t3, $0, $0		#j = 0
+  DAY:
+  	slti $t4, $t3, 7	#j < 7
+  	beq $t4, $zero, INCREMENT
+  	
+  	sll $t5, $t3, 2		#sll 2 bit =  j * 4 bytes >>> offset bytes (num col)
+  	add $t5, $t5, $t2	#add offset with i
+  	sll $t5, $t5, 2		#* 4 bytes per element - so now is A[j][i]
+  	
+  	la $t6, A
+  	addu $t6, $t6, $t5	#add offset in $t5 with base add $t6
+  	lw $t5, 0($t6)		#load value from address in $t6 into $t5
+  	
+  	#check (in array == targetVal?)
+  	beq $t5, $t0, FOUND
+  	
+  	addi $t3, $t3, 1	#j++
+  	j DAY
+  	
+  INCREMENT:
+  	addi $t2, $t2, 1	#i++
+  	j WEEK
+  	
+  FOUND:
+  	li $v0, 4
+  	la $a0, foundMsg1	#"Found, it is on "
+  	syscall			#i - week (4), j - days (7)
+  	
+  	#print target day
+  	la $t5, dayName
+  	sll $t6, $t3, 2		#j * 4 -> offset to target address
+  	addu $t6, $t6, $t5	# now $t6 holds target address
+  	lw $a0, 0($t6)		#hold address from dayName
+  	li $v0, 4
+  	syscall			#print string from $a0 (always $a0)
+  	
+  	li $v0, 4
+  	la $a0, foundMsg2	#" (Week "
+  	syscall
+  	
+  	li $v0, 1		#print integer
+  	move $a0, $t2		#copies i (week) into $a0
+  	syscall			#print week integer
+  	
+  	li $v0, 4
+  	la $a0, foundMsg2	#").\n"
+  	syscall
+  	
+  	li $t1, 1		#condition found = 1 (true)
+  	j DO
+  	
+  NOT_FOUND:
+  	li $v0, 4
+  	la $a0, notFoundMsg
+  	syscall
+  	j DO	#not found, prompt to enter again
+  	
+  EXIT_SEARCH:
+  	#
+  	lw $ra, 0($sp)		#load saved ra back to $ra (retrieve ori ra from memory before returning
+  	addi $sp, $sp, 4	#move sp UP by 4bytes to free the space (back to original position)
+  	jr $ra			#jump back to original caller	(to next instruction after jal)
+  	
+  	
+  			

@@ -12,14 +12,8 @@ A:    .space 112
   	
 #menu & prompt-Dan
 menu: 
-	.asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n"
- 	.asciiz "1. Input/Update All Values\n"
- 	.asciiz "2. Search a Value\n"
- 	.asciiz "3. Display Highest Value\n"
- 	.asciiz "4. Display Second Highest Value\n"
- 	.asciiz "5. Display Values in Ascending Order\n"
-	.asciiz "6. Exit\n\"
-	.asciiz "Enter choice: "
+	.asciiz "\n===== RAINFALL MANAGEMENT SYSTEM =====\n1. Input/Update All Values\n2. Search a Value\n3. Display Highest Value\n4. Exit\n\nEnter choice: "
+  	
   	
   	#updateValue message-Dan (message in loop for)		(loop, i = week, j = day)
   	weekHeader:		.asciiz "\nWeek "		                	#"Week (week number)"

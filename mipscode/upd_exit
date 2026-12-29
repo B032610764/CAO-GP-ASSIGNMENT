@@ -8,7 +8,7 @@ A:    .space 112
   day5:        .asciiz "Friday"
   day6:        .asciiz "Saturday"
   day7:        .asciiz "Sunday"
-  dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's string
+  dayName:     .word day1, day2, day3, day4, day5, day6, day7  	#list of memory address for each day's string
   	
 #menu & prompt-Dan
 menu: 

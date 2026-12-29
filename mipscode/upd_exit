@@ -1,5 +1,7 @@
 .data                                                         		
-A:    .space 112                                                              	
+A:    .space 112  
+rows: .word 7
+cols: .word 4                                                       	
 #string day's name
   day1:        .asciiz "Monday"                                	
   day2:        .asciiz "Tuesday"
@@ -8,7 +10,7 @@ A:    .space 112
   day5:        .asciiz "Friday"
   day6:        .asciiz "Saturday"
   day7:        .asciiz "Sunday"
-  dayName:     .word day1, day2, day3, day4, day5, day5, day7  	#list of memory address for each day's string
+  dayName:     .word day1, day2, day3, day4, day5, day6, day7  	#list of memory address for each day's string
   	
 #menu & prompt-Dan
 menu: 
@@ -38,6 +40,10 @@ menu:
 
     space: .asciiz " "
     newline: .asciiz "\n"
+    
+    #inputintegervalidation
+    buffer: .space 20
+    err_msg: .asciiz "Invalid input! Enter digits only.\n"
 
   .text
   .globl main
@@ -45,7 +51,8 @@ menu:
 
   
 main:
-
+	lw $t8, rows	#$t8 = rows
+	lw $t9, cols	#$t9 = cols
 Menu:
 
     li $v0,4
@@ -73,8 +80,6 @@ CALLHighestValue:
 	jal HighestValue
 	j Menu
 
-
- 
 #################################################
 # OPTION 1 : INPUT
 #################################################
@@ -134,10 +139,9 @@ INPUT_DAY:
     syscall
 
     # Read rainfall
-    li $v0, 5
-    syscall
+    jal IntegerValidation		#integer only
     move $t6, $v0
-
+    
     blt $t6, 0, INVALID_INPUT		
     bgt $t6, 500, INVALID_INPUT
 
@@ -181,23 +185,23 @@ EXIT_INPUT:
   	li $v0, 4		#print string
   	syscall
   	
-  	li $v0, 5		#user input integer
-  	syscall
+	jal IntegerValidation	#validate integer
   	move $t0, $v0		#$t0 = targetVal (user input)
   	
-  	add $t2, $0, $0		#i = 0
+  	li $t2, 0	#i = 0
   WEEK:
-  	slti $t4, $t2, 4	#i < 4
+  	slt $t4, $t2, $t9	#i < 4
   	beq $t4, $zero, NOT_FOUND
   	
-  	add $t3, $0, $0		#j = 0
+  	li $t3, 0	#j = 0
   DAY:
-  	slti $t4, $t3, 7	#j < 7
+  	slt $t4, $t3, $t8	#j < 7
   	beq $t4, $zero, INCREMENT
   	
-  	sll $t5, $t3, 2		#sll 2 bit =  j * 4 bytes >>> offset bytes (num col)
-  	add $t5, $t5, $t2	#add offset with i
-  	sll $t5, $t5, 2		#* 4 bytes per element - so now is A[j][i]
+  	mult $t2, $t8	#i * 7
+  	mflo $t5
+  	add $t5, $t5, $t3	#$t5 + j
+  	sll $t5, $t5, 2		#($t5 + j) * 4
   	
   	la $t6, A
   	addu $t6, $t6, $t5	#add offset in $t5 with base add $t6
@@ -231,7 +235,7 @@ EXIT_INPUT:
   	syscall
   	
   	li $v0, 1		#print integer
-  	move $a0, $t2		#copies i (week) into $a0
+	addi $a0, $t2, 1
   	syscall			#print week integer
   	
   	li $v0, 4
@@ -342,7 +346,73 @@ EXIT_HIGHEST:
     lw $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra
-
+    
+    
+#################################################
+# INTEGER VALIDATION
+#################################################
+IntegerValidation:
+    addi $sp, $sp, -20	#free space to store $ra
+    sw $ra, 0($sp)	#previous address store in $sp tp return back to
+    sw $t0, 4($sp)
+    sw $t1, 8($sp)
+    sw $t2, 12($sp)	#store at $sp as this segment will overwrite the register content
+    sw $t3, 16($sp)
+    
+LOOP:
+	li $v0, 8		#read string
+	la $a0, buffer		#store into buffer
+	li $a1, 20		#put limit char to read
+	syscall
+	
+	la $t0, buffer		#$t0 = pointer 
+	li $t1, 0		#$t1 = valid int (return value)
+	li $t2, 0		#$t2 = digit counter (if 0, no input)
+	
+CHECK:
+	lb $t3, 0($t0)		#$t2 holds current value
+	beq $t3, 0, end_check	#'\0' - null char
+	beq $t3, 10, end_check	#'\n' - endl char
+	
+	blt $t3, 48, invalid	#in ascii, 0 is 48
+	bgt $t3, 57, invalid	#in ascii, 9 is 57
+	
+	addi $t3, $t3, -48	#convert ascii to dec digit
+	
+	#it read leftest digit first (e.g 200, 2 first) each mul by 10 move 2 to the left
+	mul $t1, $t1, 10	#store ones, tens, hundreds into valid int
+	add $t1, $t1, $t3	#first step: add ones with dec digit
+	
+	addi $t0, $t0, 1	#move to next byte (next digit)
+	addi $t2, $t2, 1	#verify if theres input
+	j CHECK
+	
+end_check:
+	beq $t2, $zero, invalid
+	
+	move $v0, $t1	#return $v0 (universal)
+	
+	#jump to prev caller
+	lw $ra, 0($sp)
+	lw $t0, 4($sp)
+	lw $t1, 8($sp)
+	lw $t2, 12($sp)
+	lw $t3, 16($sp)
+	addi $sp, $sp, 20	#add back the borrowed space
+	jr $ra
+	
+invalid:
+	li $v0, 4
+	la $a0, err_msg
+	syscall
+	
+	j LOOP
+    
+ExitValidation:
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
+    jr $ra
+    
 #################################################
 # LAST OPTION  : EXIT
 #################################################

@@ -44,7 +44,7 @@ menu:
     #inputintegervalidation
     buffer: .space 20
     err_msg: .asciiz "Invalid input! Enter digits only.\n"
-    empty_msd:.asciiz "No input entered! Enter something: "
+    empty_msg:.asciiz "No input entered! Enter something: "
 
   .text
   .globl main
